@@ -25,11 +25,12 @@ export function CatalogPage() {
   const [sortBy, setSortBy] = useState('featured');
   const [minWarmth, setMinWarmth] = useState(0);
 
-  // Sync state if URL query params change (e.g. clicking Men or Women from home)
+  // Sync state if URL query params change (e.g. switching between Pure Attars, Car Diffusers, Perfumes)
   useEffect(() => {
-    if (searchParams.get('type')) setSelectedType(searchParams.get('type'));
-    if (searchParams.get('gender')) setSelectedGender(searchParams.get('gender'));
-    if (searchParams.get('search')) setSearchQuery(searchParams.get('search'));
+    setSelectedType(searchParams.get('type') || 'ALL');
+    setSelectedGender(searchParams.get('gender') || 'ALL');
+    setSelectedSeason(searchParams.get('season') || 'ALL');
+    setSearchQuery(searchParams.get('search') || '');
   }, [searchParams]);
 
   // Debounce search input (300ms)

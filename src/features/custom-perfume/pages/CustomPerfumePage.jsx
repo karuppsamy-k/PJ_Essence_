@@ -3,6 +3,8 @@ import { motion } from 'framer-motion';
 import { Sparkles, Check, ShoppingBag, Eye, Sliders, Shield, Info } from 'lucide-react';
 import { useCart } from '../../cart/CartContext';
 import { PRODUCT_TYPES } from '../../../patterns/factory/productFactory';
+import { pricingService } from '../../../services/pricingService';
+import { usePricingRules } from '../../../hooks/usePricingRules';
 
 const AVAILABLE_BASE_NOTES = [
   { id: 'base_oud', name: 'Aged Cambodian Oud', descriptor: 'Nocturnal, animalic, smokey resin', priceWeight: 20 },
@@ -38,6 +40,7 @@ export function CustomPerfumePage() {
   const [engravedLabel, setEngravedLabel] = useState('NOCTURNE I');
   const [formulaName, setFormulaName] = useState('Bespoke Private Blend');
   const { addItem } = useCart();
+  const pricingRules = usePricingRules();
 
   const toggleSelection = (item, currentList, setList, max = 2) => {
     if (currentList.includes(item)) {
@@ -53,8 +56,7 @@ export function CustomPerfumePage() {
     }
   };
 
-  const basePrice = 240;
-  const totalPrice = basePrice + (intensity > 7 ? 20 : 0);
+  const totalPrice = pricingService.getCustomPerfumePrice(intensity, pricingRules);
 
   const handleAddToCart = () => {
     const customProduct = {
@@ -63,7 +65,7 @@ export function CustomPerfumePage() {
       slug: `custom-formula-${Date.now()}`,
       type: PRODUCT_TYPES.PERFUME,
       price: totalPrice,
-      currency: 'USD',
+      currency: pricingRules.currency?.code || 'INR',
       images: [
         bottleColor === 'amber'
           ? 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=800&q=80'

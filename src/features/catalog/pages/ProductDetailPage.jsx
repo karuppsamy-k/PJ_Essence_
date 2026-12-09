@@ -1,22 +1,27 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShoppingBag, Star, ShieldCheck, Truck, RefreshCw, Heart, Sparkles, Check, ArrowRight, Eye } from 'lucide-react';
+import { ShoppingBag, Star, Sparkles } from 'lucide-react';
 import { catalogService } from '../../../services/catalogService';
+import { pricingService } from '../../../services/pricingService';
+import { usePricingRules } from '../../../hooks/usePricingRules';
+import { useProductRatingSummary } from '../../../hooks/useProductReviews';
 import { useCart } from '../../cart/CartContext';
 import { FragrancePyramid } from '../../../components/shared/FragrancePyramid';
 import { OlfactoryProfileMetrics } from '../../../components/shared/IntensityMeter';
 import { ProductCard } from '../../../components/shared/ProductCard';
+import { ProductPricingSelector } from '../../../components/shared/ProductPricingSelector';
+import { ProductReviewsSection, StarRatingDisplay } from '../../../components/shared/ProductReviewsSection';
 
 export function ProductDetailPage() {
   const { slug } = useParams();
   const [product, setProduct] = useState(null);
   const [relatedProducts, setRelatedProducts] = useState([]);
   const [selectedImage, setSelectedImage] = useState(0);
-  const [quantity, setQuantity] = useState(1);
   const [loading, setLoading] = useState(true);
-  const [addedAnimation, setAddedAnimation] = useState(false);
   const { addItem } = useCart();
+  const pricingRules = usePricingRules();
+  const ratingSummary = useProductRatingSummary(product?.id);
 
   useEffect(() => {
     async function loadProduct() {
@@ -60,11 +65,8 @@ export function ProductDetailPage() {
     );
   }
 
-  const handleAddToCart = () => {
-    addItem(product, quantity);
-    setAddedAnimation(true);
-    setTimeout(() => setAddedAnimation(false), 2000);
-  };
+  const productPricing = pricingService.getProductPricing(product, pricingRules);
+  const symbol = pricingRules.currency?.symbol || '₹';
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 space-y-20">
@@ -116,16 +118,32 @@ export function ProductDetailPage() {
         {/* Right Column: Details & Purchasing */}
         <div className="lg:col-span-6 space-y-8">
           <div>
-            <div className="flex items-center gap-2 text-xs text-taupe-dark mb-2">
+            <div className="flex items-center flex-wrap gap-2 text-xs text-taupe-dark mb-2">
               <span className="uppercase tracking-widest text-bronze font-semibold">
                 {product.type.replace('_', ' ')}
               </span>
               <span>•</span>
-              <div className="flex items-center text-bronze">
-                <Star className="w-3.5 h-3.5 fill-bronze text-bronze" />
-                <span className="ml-1 font-semibold text-charcoal">{product.rating}</span>
-                <span className="ml-0.5">({product.reviewCount} master reviews)</span>
-              </div>
+              <a
+                href="#customer-reviews"
+                className="inline-flex items-center gap-1.5 text-bronze hover:text-burgundy transition-colors"
+              >
+                {ratingSummary.reviewCount > 0 ? (
+                  <>
+                    <StarRatingDisplay rating={ratingSummary.averageRating} size="w-3.5 h-3.5" />
+                    <span className="font-semibold text-charcoal">
+                      {ratingSummary.averageRating.toFixed(1)}
+                    </span>
+                    <span className="text-taupe-dark">
+                      ({ratingSummary.reviewCount} {ratingSummary.reviewCount === 1 ? 'review' : 'reviews'})
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <Star className="w-3.5 h-3.5 text-taupe/70" />
+                    <span className="text-taupe-dark">No reviews yet · Be the first to review</span>
+                  </>
+                )}
+              </a>
             </div>
 
             <h1 className="font-serif text-3xl sm:text-5xl text-charcoal font-normal leading-tight">
@@ -136,17 +154,17 @@ export function ProductDetailPage() {
               {product.tagline}
             </p>
 
-            <div className="mt-4 flex items-baseline gap-3">
-              <span className="font-serif text-3xl sm:text-4xl font-bold text-burgundy">
-                ₹{product.price}
+            <div className="mt-4 flex items-baseline gap-3 flex-wrap">
+              <span className="font-serif text-2xl sm:text-3xl font-bold text-burgundy">
+                {productPricing.isStandardPerfume ? `From ${symbol}${productPricing.startingPrice}` : `${symbol}${productPricing.startingPrice}`}
               </span>
-              {product.originalPrice && (
-                <span className="text-sm text-taupe-dark line-through">
-                  ₹{product.originalPrice}
+              {productPricing.isStandardPerfume && productPricing.largeSize && (
+                <span className="text-xs text-taupe-dark font-medium">
+                  ({productPricing.defaultSize?.size}: {symbol}{productPricing.defaultSize?.price} · {productPricing.largeSize.size}: {symbol}{productPricing.largeSize.price})
                 </span>
               )}
               <span className="text-xs text-taupe-dark uppercase tracking-wider">
-                {product.currency} • Complimentary Global White-Glove Courier
+                • {productPricing.shipping?.announcementText || 'Complimentary White-Glove Courier'}
               </span>
             </div>
           </div>
@@ -173,7 +191,9 @@ export function ProductDetailPage() {
             <div>
               <span className="text-taupe-dark uppercase tracking-wider block">Flacon Format</span>
               <span className="font-medium text-charcoal mt-0.5 block">
-                {product.attributes?.volume || product.attributes?.mountType || '50ml Crystal Flacon'}
+                {productPricing.isStandardPerfume
+                  ? `${productPricing.sizes.map((s) => s.size).join(' / ')} Crystal Flacon`
+                  : product.attributes?.volume || product.attributes?.mountType || 'Handcrafted Flacon'}
               </span>
             </div>
             <div>
@@ -184,53 +204,26 @@ export function ProductDetailPage() {
             </div>
           </div>
 
-          {/* Stock / Purchase Action */}
+          {/* Luxury Pricing & Offer Engine */}
           <div className="space-y-4">
-            <div className="flex items-center gap-4">
-              {/* Quantity */}
-              <div className="flex items-center border border-taupe/30 rounded-xl bg-white px-3 py-2">
-                <button
-                  type="button"
-                  onClick={() => setQuantity(Math.max(1, quantity - 1))}
-                  className="px-2 text-charcoal hover:text-burgundy font-bold text-sm"
-                >
-                  -
-                </button>
-                <span className="px-3 text-sm font-semibold text-charcoal">{quantity}</span>
-                <button
-                  type="button"
-                  onClick={() => setQuantity(quantity + 1)}
-                  className="px-2 text-charcoal hover:text-burgundy font-bold text-sm"
-                >
-                  +
-                </button>
-              </div>
-
-              {/* Add Button */}
+            {productPricing.isStandardPerfume ? (
+              <ProductPricingSelector product={product} />
+            ) : (
               <button
                 type="button"
-                onClick={handleAddToCart}
-                className="flex-1 py-4 bg-burgundy hover:bg-burgundy-dark text-cream font-semibold uppercase tracking-widest text-xs rounded-xl shadow-luxury-hover flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                onClick={() => addItem(product, 1)}
+                className="w-full py-4 bg-burgundy hover:bg-burgundy-dark text-cream font-semibold uppercase tracking-widest text-xs rounded-xl shadow-luxury-hover flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
               >
-                {addedAnimation ? (
-                  <>
-                    <Check className="w-4 h-4 text-bronze-light" />
-                    Added to Fragrance Vault
-                  </>
-                ) : (
-                  <>
-                    <ShoppingBag className="w-4 h-4 text-bronze-light" />
-                    Acquire Flacon • ₹{product.price * quantity}
-                  </>
-                )}
+                <ShoppingBag className="w-4 h-4 text-bronze-light" />
+                <span>Acquire Creation • {symbol}{productPricing.startingPrice}</span>
               </button>
-            </div>
+            )}
 
             {/* Inventory Status */}
-            <div className="flex items-center justify-between text-xs text-taupe-dark">
+            <div className="flex items-center justify-between text-xs text-taupe-dark pt-2">
               <span className="flex items-center gap-1.5 text-emerald-800">
                 <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
-                In Stock ({product.inventory} flacons remaining from current batch)
+                In Stock ({product.inventory || 42} flacons remaining from current batch)
               </span>
               <span>Hand-sealed in Grasse, France</span>
             </div>
@@ -242,6 +235,9 @@ export function ProductDetailPage() {
       <section className="bg-white/80 rounded-3xl p-8 sm:p-12 border border-bronze/30 shadow-luxury">
         <FragrancePyramid notes={product.notes} interactive={true} />
       </section>
+
+      {/* Authentic User Rating & Feedback Section */}
+      <ProductReviewsSection product={product} />
 
       {/* Paired Fragrances Cross-Sells */}
       {relatedProducts.length > 0 && (

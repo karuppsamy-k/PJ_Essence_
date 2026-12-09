@@ -27,9 +27,9 @@ export function createProduct(input) {
     slug: input.slug || input.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, ''),
     tagline: input.tagline || '',
     description: input.description || '',
-    price: Number(input.price) || 0,
+    price: Number(input.price) || 399,
     originalPrice: input.originalPrice ? Number(input.originalPrice) : null,
-    currency: input.currency || 'USD',
+    currency: input.currency || 'INR',
     active: input.active !== undefined ? Boolean(input.active) : true,
     inventory: input.inventory !== undefined ? Number(input.inventory) : 25,
     gender: input.gender || GENDER_TYPES.UNISEX,
@@ -49,8 +49,8 @@ export function createProduct(input) {
       base: Array.isArray(input.notes?.base) ? input.notes.base : [],
     },
     featured: Boolean(input.featured),
-    rating: Number(input.rating) || 4.9,
-    reviewCount: Number(input.reviewCount) || 18,
+    rating: input.rating !== undefined && input.rating !== null ? Number(input.rating) : null,
+    reviewCount: Number(input.reviewCount) || 0,
     createdAt: input.createdAt || new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };
@@ -62,7 +62,7 @@ export function createProduct(input) {
         type: PRODUCT_TYPES.PERFUME,
         attributes: {
           concentration: input.attributes?.concentration || 'Extrait de Parfum (25% Oil Concentration)',
-          volume: input.attributes?.volume || '50ml / 1.7 fl.oz',
+          volume: input.attributes?.volume || '30ml / 50ml Crystal Flacon',
           bottleType: input.attributes?.bottleType || 'Heavy Crystal Flacon with Hand-Turned Bronze Stopper',
           sillage: input.attributes?.sillage || 'Intimate & Long-lasting (8-12 hours)',
           gender: input.gender || 'Unisex',
@@ -89,11 +89,12 @@ export function createProduct(input) {
         ...baseProduct,
         type: PRODUCT_TYPES.CAR_PERFUME,
         attributes: {
-          mountType: input.attributes?.mountType || 'Solid Walnut Magnetic AC Vent Clip',
-          diffusionDuration: input.attributes?.diffusionDuration || '45 to 60 Days',
+          mountType: input.attributes?.mountType || 'Braided Rearview Cord & Natural Beechwood Diffuser Cap',
+          volume: input.attributes?.volume || '10 ML Hanging Crystal Flacon',
+          diffusionDuration: input.attributes?.diffusionDuration || '45 to 60 Days Continuous Release',
           refillable: input.attributes?.refillable !== false,
-          refillType: input.attributes?.refillType || 'Ceramic Fragrance Core',
-          includedRefills: Number(input.attributes?.includedRefills || 2),
+          refillType: input.attributes?.refillType || 'Pure Botanical Diffuser Oil',
+          includedRefills: Number(input.attributes?.includedRefills || 1),
         },
       };
 

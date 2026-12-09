@@ -13,10 +13,14 @@ import {
 } from 'lucide-react';
 import { catalogService } from '../../../services/catalogService';
 import { orderService } from '../../../services/orderService';
+import { pricingService } from '../../../services/pricingService';
+import { usePricingRules } from '../../../hooks/usePricingRules';
 import { getCustomerRepository } from '../../../repositories';
 import { ORDER_STATUS_DETAILS } from '../../../patterns/state-machine/orderStateMachine';
 
 export function AdminDashboardPage() {
+  const pricingRules = usePricingRules();
+  const symbol = pricingRules.currency?.symbol || '₹';
   const [metrics, setMetrics] = useState({
     revenue: 0,
     orderCount: 0,
@@ -180,7 +184,7 @@ export function AdminDashboardPage() {
                     <tr key={ord.id} className="hover:bg-cream/30 transition-colors">
                       <td className="p-3 font-serif font-bold text-charcoal">#{ord.id}</td>
                       <td className="p-3 font-medium text-charcoal">{ord.customerName}</td>
-                      <td className="p-3 font-bold text-burgundy">${ord.total}</td>
+                      <td className="p-3 font-bold text-burgundy">{symbol}{ord.total}</td>
                       <td className="p-3">
                         <span className={`px-2 py-0.5 rounded text-[10px] font-semibold ${ord.paymentStatus === 'PAID' ? 'bg-emerald-100 text-emerald-800' : 'bg-amber-100 text-amber-800'}`}>
                           {ord.paymentStatus}
@@ -212,16 +216,21 @@ export function AdminDashboardPage() {
           </div>
 
           <div className="space-y-4">
-            {topProducts.map((p, idx) => (
-              <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl bg-cream/40 border border-taupe/15">
-                <img src={p.images?.[0]} alt={p.name} className="w-12 h-12 rounded-lg object-cover bg-cream-warm" />
-                <div className="flex-1 min-w-0 text-xs">
-                  <span className="font-serif font-bold text-charcoal truncate block">{p.name}</span>
-                  <span className="text-taupe-dark text-[11px]">₹{p.price} • {p.inventory} in stock</span>
+            {topProducts.map((p, idx) => {
+              const pPricing = pricingService.getProductPricing(p, pricingRules);
+              return (
+                <div key={p.id} className="flex items-center gap-3 p-3 rounded-xl bg-cream/40 border border-taupe/15">
+                  <img src={p.images?.[0]} alt={p.name} className="w-12 h-12 rounded-lg object-cover bg-cream-warm" />
+                  <div className="flex-1 min-w-0 text-xs">
+                    <span className="font-serif font-bold text-charcoal truncate block">{p.name}</span>
+                    <span className="text-taupe-dark text-[11px]">
+                      {pPricing.isStandardPerfume ? `From ${symbol}${pPricing.startingPrice}` : `${symbol}${pPricing.startingPrice}`} • {p.inventory} in stock
+                    </span>
+                  </div>
+                  <span className="text-xs font-bold text-bronze-dark">#{idx + 1}</span>
                 </div>
-                <span className="text-xs font-bold text-bronze-dark">#{idx + 1}</span>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="pt-2">

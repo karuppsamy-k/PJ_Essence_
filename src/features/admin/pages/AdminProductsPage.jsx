@@ -2,8 +2,12 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Plus, Search, Edit, Trash2, Eye, RotateCcw, AlertTriangle, Check } from 'lucide-react';
 import { catalogService } from '../../../services/catalogService';
+import { pricingService } from '../../../services/pricingService';
+import { usePricingRules } from '../../../hooks/usePricingRules';
 
 export function AdminProductsPage() {
+  const pricingRules = usePricingRules();
+  const symbol = pricingRules.currency?.symbol || '₹';
   const [products, setProducts] = useState([]);
   const [search, setSearch] = useState('');
   const [typeFilter, setTypeFilter] = useState('ALL');
@@ -91,8 +95,8 @@ export function AdminProductsPage() {
           />
         </div>
 
-        <div className="flex items-center gap-2 w-full sm:w-auto">
-          {['ALL', 'PERFUME', 'CAR_PERFUME', 'ROOM_FRESHENER'].map((t) => (
+          <div className="flex items-center gap-2 w-full sm:w-auto flex-wrap">
+            {['ALL', 'PERFUME', 'ATTAR', 'CAR_PERFUME', 'ROOM_FRESHENER'].map((t) => (
             <button
               key={t}
               type="button"
@@ -137,7 +141,9 @@ export function AdminProductsPage() {
                   </td>
                 </tr>
               ) : (
-                products.map((p) => (
+                products.map((p) => {
+                  const pPricing = pricingService.getProductPricing(p, pricingRules);
+                  return (
                   <tr key={p.id} className="hover:bg-cream/30 transition-colors">
                     <td className="p-4">
                       <div className="flex items-center gap-3">
@@ -159,8 +165,21 @@ export function AdminProductsPage() {
                       </span>
                     </td>
 
-                    <td className="p-4 font-serif font-bold text-burgundy text-sm">
-                      ₹{p.price}
+                    <td className="p-4">
+                      {pPricing.isStandardPerfume ? (
+                        <div className="space-y-0.5">
+                          <span className="font-serif font-bold text-burgundy text-sm block">
+                            {pPricing.sizes.map((s) => `${s.size}: ${symbol}${s.price}`).join(' · ')}
+                          </span>
+                          <span className="text-[10px] text-taupe-dark block">
+                            {pPricing.offers.length} offers • {pPricing.testerEligible ? 'Tester Eligible' : 'No Tester'}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="font-serif font-bold text-burgundy text-sm">
+                          {symbol}{pPricing.startingPrice}
+                        </span>
+                      )}
                     </td>
 
                     <td className="p-4">
@@ -216,7 +235,8 @@ export function AdminProductsPage() {
                       </div>
                     </td>
                   </tr>
-                ))
+                );
+                })
               )}
             </tbody>
           </table>

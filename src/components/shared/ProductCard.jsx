@@ -4,9 +4,18 @@ import { motion } from 'framer-motion';
 import { ShoppingBag, Star, Sparkles, Wind, Home, Droplets } from 'lucide-react';
 import { useCart } from '../../features/cart/CartContext';
 import { PRODUCT_TYPES } from '../../patterns/factory/productFactory';
+import { pricingService } from '../../services/pricingService';
+import { usePricingRules } from '../../hooks/usePricingRules';
+import { useProductRatingSummary } from '../../hooks/useProductReviews';
 
 export function ProductCard({ product, showQuickAdd = true }) {
   const { addItem } = useCart();
+  const pricingRules = usePricingRules();
+  const ratingSummary = useProductRatingSummary(product?.id);
+  const pricing = pricingService.getProductPricing(product, pricingRules);
+  const symbol = pricingRules.currency?.symbol || '₹';
+  const displayPrice = pricing.startingPrice;
+  const featuredCombo = pricing.offers?.[0] || null;
 
   const typeConfig = {
     [PRODUCT_TYPES.PERFUME]: {
@@ -39,7 +48,20 @@ export function ProductCard({ product, showQuickAdd = true }) {
   const handleQuickAdd = (e) => {
     e.preventDefault();
     e.stopPropagation();
-    addItem(product, 1);
+    const defaultSize = pricing.defaultSize;
+    addItem(
+      {
+        ...product,
+        productId: product.id,
+        sizeId: pricing.isStandardPerfume ? defaultSize?.id || '30ml' : null,
+        price: displayPrice,
+        attributes: {
+          ...product.attributes,
+          size: pricing.isStandardPerfume ? defaultSize?.size || '30 ML' : product.attributes?.volume,
+        },
+      },
+      1
+    );
   };
 
   const genderLabel = product.gender === 'MEN' 
@@ -98,7 +120,7 @@ export function ProductCard({ product, showQuickAdd = true }) {
                 className="w-full py-2.5 px-4 bg-burgundy hover:bg-burgundy-dark text-cream-light text-xs font-semibold uppercase tracking-widest rounded-lg flex items-center justify-center gap-2 shadow-lg transition-transform active:scale-95"
               >
                 <ShoppingBag className="w-3.5 h-3.5" />
-                Add to Cart • ₹{product.price}
+                Add {pricing.isStandardPerfume ? pricing.defaultSize?.size : ''} • {symbol}{displayPrice}
               </button>
             </div>
           )}
@@ -107,12 +129,20 @@ export function ProductCard({ product, showQuickAdd = true }) {
         {/* Product Meta */}
         <div className="p-5 flex flex-col flex-grow justify-between">
           <div>
-            <div className="flex items-center gap-1.5 text-xs text-taupe-dark mb-1.5">
-              <div className="flex items-center text-bronze">
-                <Star className="w-3 h-3 fill-bronze text-bronze" />
-              </div>
-              <span className="font-semibold text-charcoal">{product.rating || '4.9'}</span>
-              <span>({product.reviewCount || 24})</span>
+            <div className="flex items-center gap-1.5 text-xs text-taupe-dark mb-1.5 flex-wrap">
+              {ratingSummary.reviewCount > 0 ? (
+                <>
+                  <div className="flex items-center text-bronze">
+                    <Star className="w-3 h-3 fill-bronze text-bronze" />
+                  </div>
+                  <span className="font-semibold text-charcoal">
+                    {ratingSummary.averageRating.toFixed(1)}
+                  </span>
+                  <span>({ratingSummary.reviewCount})</span>
+                </>
+              ) : (
+                <span className="text-[11px] text-taupe-dark italic">No reviews yet</span>
+              )}
               <span className="text-taupe">•</span>
               <span className="text-[11px] text-bronze uppercase tracking-wider">{product.fragranceFamilies?.[0] || 'Oriental'}</span>
             </div>
@@ -126,19 +156,32 @@ export function ProductCard({ product, showQuickAdd = true }) {
             </p>
           </div>
 
-          <div className="pt-4 border-t border-taupe/15 mt-4 flex items-center justify-between">
+          <div className="pt-4 border-t border-taupe/15 mt-4 flex items-center justify-between gap-2">
             <div>
               <span className="text-[11px] uppercase tracking-wider text-taupe-dark block">Format</span>
               <span className="text-xs font-medium text-charcoal">
-                {product.attributes?.volume || product.attributes?.mountType || '50ml Parfum'}
+                {pricing.isStandardPerfume
+                  ? pricing.sizes.map((s) => s.size).join(' / ')
+                  : product.attributes?.volume || product.attributes?.mountType || 'Signature'}
               </span>
+              {pricing.isStandardPerfume && featuredCombo && (
+                <span className="text-[10px] text-burgundy font-semibold block mt-0.5">
+                  {featuredCombo.title} · {symbol}{featuredCombo.price}
+                </span>
+              )}
             </div>
 
             <div className="text-right">
-              <span className="text-[11px] uppercase tracking-wider text-taupe-dark block">Investment</span>
+              <span className="text-[11px] uppercase tracking-wider text-taupe-dark block">
+                {pricing.isStandardPerfume ? 'From' : 'Price'}
+              </span>
               <span className="font-serif text-lg font-bold text-burgundy">
-                ₹{product.price}
-                <span className="text-xs font-normal text-taupe-dark ml-0.5">{product.currency}</span>
+                {symbol}{displayPrice}
+                {pricing.isStandardPerfume && pricing.largeSize && (
+                  <span className="text-[11px] font-normal text-taupe-dark ml-1">
+                    / {symbol}{pricing.largeSize.price}
+                  </span>
+                )}
               </span>
             </div>
           </div>

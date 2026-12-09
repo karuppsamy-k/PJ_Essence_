@@ -23,7 +23,7 @@ export class MockPaymentProvider extends PaymentProvider {
       sessionId: `sess_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
       checkoutUrl: `/checkout/payment-simulation?orderId=${orderData.id}`,
       amount: orderData.total,
-      currency: orderData.currency || 'USD',
+      currency: orderData.currency || 'INR',
     };
   }
 

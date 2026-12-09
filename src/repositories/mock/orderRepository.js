@@ -1,7 +1,7 @@
 import { INITIAL_ORDERS } from './mockData';
 import { canTransitionOrder, ORDER_STATUS } from '../../patterns/state-machine/orderStateMachine';
 
-const STORAGE_KEY = 'pj_essence_mock_orders_v1';
+const STORAGE_KEY = 'pj_essence_mock_orders_v2';
 
 function getStoredOrders() {
   try {
@@ -62,13 +62,20 @@ export function createMockOrderRepository() {
         userId: orderPayload.userId || null,
         customerName: orderPayload.customerName || 'PJ Essence Guest',
         customerEmail: orderPayload.customerEmail || 'client@pjessence.com',
+        customerPhone: orderPayload.customerPhone || orderPayload.shippingAddress?.phone || '',
         items: orderPayload.items || [],
+        freeItems: orderPayload.freeItems || [],
+        originalSubtotal: Number(orderPayload.originalSubtotal || orderPayload.subtotal || 0),
         subtotal: Number(orderPayload.subtotal || 0),
+        savings: Number(orderPayload.savings || 0),
         shipping: Number(orderPayload.shipping || 0),
         tax: Number(orderPayload.tax || 0),
         discount: Number(orderPayload.discount || 0),
+        giftWrapping: Boolean(orderPayload.giftWrapping),
+        giftWrappingFee: Number(orderPayload.giftWrappingFee || 0),
         total: Number(orderPayload.total || 0),
-        currency: orderPayload.currency || 'USD',
+        currency: orderPayload.currency || 'INR',
+        offerValidated: Boolean(orderPayload.offerValidated),
         shippingAddress: orderPayload.shippingAddress || {},
         paymentStatus: orderPayload.paymentStatus || 'UNPAID',
         orderStatus: ORDER_STATUS.PENDING_PAYMENT,
@@ -119,6 +126,20 @@ export function createMockOrderRepository() {
         updatedAt: new Date().toISOString(),
       };
 
+      orders[index] = updated;
+      saveOrders(orders);
+      return updated;
+    },
+
+    async updateNotificationStatus(id, whatsappDispatch) {
+      const index = orders.findIndex(o => o.id === id);
+      if (index === -1) return null;
+
+      const updated = {
+        ...orders[index],
+        whatsappDispatch: whatsappDispatch || null,
+        updatedAt: new Date().toISOString(),
+      };
       orders[index] = updated;
       saveOrders(orders);
       return updated;

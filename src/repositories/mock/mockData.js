@@ -1,6 +1,68 @@
 import { createProduct, PRODUCT_TYPES, GENDER_TYPES } from '../../patterns/factory/productFactory';
 import { ORDER_STATUS } from '../../patterns/state-machine/orderStateMachine';
 import { HERO_PRODUCTS } from '../../data/heroProducts';
+import { ATTAR_PRODUCTS } from '../../data/attarProducts';
+import { CAR_PRODUCTS } from '../../data/carProducts';
+import { INITIAL_PRICING_RULES } from '../../pricing/pricingRules';
+
+const DEFAULT_30ML_PRICE = INITIAL_PRICING_RULES.sizes[0]?.price || 399;
+const DEFAULT_COMBO_PRICE = INITIAL_PRICING_RULES.offers[0]?.price || 999;
+const DEFAULT_COMBO_SAVINGS = INITIAL_PRICING_RULES.offers[0]?.savings || 198;
+const DEFAULT_ATTAR_PRICE = INITIAL_PRICING_RULES.categoryDefaults?.ATTAR?.price || 699;
+
+const ATTAR_CATALOG_PRODUCTS = ATTAR_PRODUCTS.map((ap) =>
+  createProduct({
+    id: ap.id,
+    type: PRODUCT_TYPES.ATTAR,
+    name: ap.name,
+    slug: ap.slug,
+    tagline: ap.tagline,
+    description: ap.description,
+    price: ap.price,
+    currency: 'INR',
+    inventory: 32,
+    gender: ap.gender === 'MEN' ? GENDER_TYPES.MEN : ap.gender === 'WOMEN' ? GENDER_TYPES.WOMEN : GENDER_TYPES.UNISEX,
+    active: true,
+    featured: true,
+    seasonTags: ap.seasonTags,
+    occasionTags: ap.occasionTags,
+    fragranceFamilies: ap.fragranceFamilies,
+    intensity: ap.intensity,
+    warmth: ap.warmth,
+    freshness: ap.freshness,
+    sweetness: ap.sweetness,
+    images: [ap.image],
+    notes: ap.notes,
+    attributes: ap.attributes,
+  })
+);
+
+const CAR_CATALOG_PRODUCTS = CAR_PRODUCTS.map((cp) =>
+  createProduct({
+    id: cp.id,
+    type: PRODUCT_TYPES.CAR_PERFUME,
+    name: cp.name,
+    slug: cp.slug,
+    tagline: cp.tagline,
+    description: cp.description,
+    price: cp.price,
+    currency: 'INR',
+    inventory: 50,
+    gender: GENDER_TYPES.UNISEX,
+    active: true,
+    featured: true,
+    seasonTags: cp.seasonTags,
+    occasionTags: cp.occasionTags,
+    fragranceFamilies: cp.fragranceFamilies,
+    intensity: cp.intensity,
+    warmth: cp.warmth,
+    freshness: cp.freshness,
+    sweetness: cp.sweetness,
+    images: [cp.image],
+    notes: cp.notes,
+    attributes: cp.attributes,
+  })
+);
 
 const HERO_CATALOG_PRODUCTS = HERO_PRODUCTS.map((hp) =>
   createProduct({
@@ -10,7 +72,7 @@ const HERO_CATALOG_PRODUCTS = HERO_PRODUCTS.map((hp) =>
     slug: hp.slug,
     tagline: hp.tagline,
     description: hp.description,
-    price: hp.price,
+    price: DEFAULT_30ML_PRICE,
     currency: 'INR',
     inventory: 45,
     gender: hp.genderType === 'MEN' ? GENDER_TYPES.MEN : hp.genderType === 'WOMEN' ? GENDER_TYPES.WOMEN : GENDER_TYPES.UNISEX,
@@ -30,8 +92,6 @@ const HERO_CATALOG_PRODUCTS = HERO_PRODUCTS.map((hp) =>
       heart: hp.notes.middle,
       base: hp.notes.base,
     },
-    rating: 4.96,
-    reviewCount: 48,
   })
 );
 
@@ -44,8 +104,7 @@ export const INITIAL_PRODUCTS = [
     slug: 'velvet-oud-smoked-amber',
     tagline: 'A nocturnal whisper of Cambodian oud and spiced dark resin.',
     description: 'Born from midnight distillation in the royal workshops of Grasse, Velvet Oud opens with a sharp burst of wild cardamom before submerging into dark damask rose, smoked amber tears, and 30-year aged Cambodian agarwood. An intoxicating nocturnal talisman.',
-    price: 195,
-    originalPrice: 220,
+    price: DEFAULT_30ML_PRICE,
     currency: 'INR',
     inventory: 34,
     gender: GENDER_TYPES.UNISEX,
@@ -67,8 +126,6 @@ export const INITIAL_PRODUCTS = [
       heart: ['Smoked Turkish Damask Rose', 'Incense Tears', 'Dark Raw Cacao'],
       base: ['Aged Cambodian Oud', 'Bourbon Vanilla Pod', 'Atlas Cedarwood'],
     },
-    rating: 4.95,
-    reviewCount: 38,
   }),
 
   createProduct({
@@ -78,7 +135,7 @@ export const INITIAL_PRODUCTS = [
     slug: 'cuir-imperial-smoked-birch',
     tagline: 'Aristocratic saddle leather, charred Russian birch, and dry Cuban tobacco.',
     description: 'Commanding, magnetic, and impeccably tailored. Designed for the discerning gentleman who moves with silent authority. Opens with Italian bergamot and pink pepper before revealing heartwood leather, charred birch tar, and Bourbon vetiver.',
-    price: 190,
+    price: DEFAULT_30ML_PRICE,
     currency: 'INR',
     inventory: 28,
     gender: GENDER_TYPES.MEN,
@@ -99,8 +156,6 @@ export const INITIAL_PRODUCTS = [
       heart: ['Charred Birch Tar', 'Florentine Orris', 'Cuban Tobacco Leaf'],
       base: ['Russian Saddle Leather', 'Bourbon Vetiver', 'Atlas Cedar'],
     },
-    rating: 4.92,
-    reviewCount: 34,
   }),
 
   createProduct({
@@ -110,7 +165,7 @@ export const INITIAL_PRODUCTS = [
     slug: 'solaris-neroli-white-tea',
     tagline: 'Sun-drenched Mediterranean citrus over chilled porcelain white tea leaves.',
     description: 'Evoking the sun-baked terraces of the Amalfi coastline at noon. Hand-harvested Tunisian neroli blossom collides with crisp bergamot and delicate white silver-needle tea leaves, drying down to clean luminous cashmere musk.',
-    price: 165,
+    price: DEFAULT_30ML_PRICE,
     currency: 'INR',
     inventory: 48,
     gender: GENDER_TYPES.WOMEN,
@@ -131,8 +186,6 @@ export const INITIAL_PRODUCTS = [
       heart: ['Silver Needle White Tea', 'Freesia Blossom', 'Sea Salt Accord'],
       base: ['White Cedar', 'Ambrette Seed', 'Luminous Cashmere'],
     },
-    rating: 4.88,
-    reviewCount: 29,
   }),
 
   createProduct({
@@ -142,7 +195,7 @@ export const INITIAL_PRODUCTS = [
     slug: 'santal-imperial-reserve',
     tagline: 'Creamy Australian sandalwood embraced by powdered iris and suede.',
     description: 'A study in quiet luxury. Pure Mysore-profile sustainable sandalwood distilled into an extraordinarily creamy, soothing halo. Accented by Florentine orris butter and warm blond leather.',
-    price: 210,
+    price: DEFAULT_30ML_PRICE,
     currency: 'INR',
     inventory: 19,
     gender: GENDER_TYPES.UNISEX,
@@ -163,126 +216,11 @@ export const INITIAL_PRODUCTS = [
       heart: ['Florentine Orris Butter', 'Papyrus', 'Blond Suede'],
       base: ['Sustainable Australian Sandalwood', 'Benzoin', 'Crisp Amber'],
     },
-    rating: 4.97,
-    reviewCount: 44,
   }),
 
-  // PURE ARTISANAL ATTARS (CONCENTRATED PERFUME OILS)
-  createProduct({
-    id: 'prod_attar_dehn_oud',
-    type: PRODUCT_TYPES.ATTAR,
-    name: 'Dehn Al Oud Royal Cambodi (Pure Attar Oil)',
-    slug: 'dehn-al-oud-royal-cambodi-attar',
-    tagline: '100% pure aged wild Cambodian agarwood oil. Alcohol-free artisanal tola.',
-    description: 'The crowning jewel of traditional perfumery. Extracted from rare wild Aquilaria trees in Koh Kong, aged for 15 years in copper vats. A single drop from the crystal dip rod provides an intoxicating, regal presence that radiates warmly for over 24 hours.',
-    price: 240,
-    currency: 'INR',
-    inventory: 14,
-    gender: GENDER_TYPES.UNISEX,
-    active: true,
-    featured: true,
-    seasonTags: ['WINTER', 'AUTUMN', 'ALL_SEASON'],
-    occasionTags: ['SPECIAL', 'MEDITATION', 'EVENING'],
-    fragranceFamilies: ['Oriental', 'Woody'],
-    intensity: 10,
-    warmth: 10,
-    freshness: 1,
-    sweetness: 5,
-    images: [
-      'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=1000&q=85',
-    ],
-    notes: {
-      top: ['Wild Cardamom', 'Sweet Balsamic Resins'],
-      heart: ['Aged Cambodian Agarwood (Oud)', 'Smoked Incense Tears'],
-      base: ['Leatherwood', 'Natural Ambergris', 'Earth Resin'],
-    },
-    attributes: {
-      volume: '6ml / 0.2 fl.oz (1/2 Tola)',
-      bottleType: 'Faceted Crystal Tola Flacon with Precision Glass Dip Rod',
-      concentration: '100% Pure Undiluted Perfume Oil (Alcohol-Free)',
-      sillage: 'Profound Skin Radiance (24+ Hours)',
-      alcoholFree: true,
-    },
-    rating: 4.99,
-    reviewCount: 56,
-  }),
-
-  createProduct({
-    id: 'prod_attar_ruh_gulab',
-    type: PRODUCT_TYPES.ATTAR,
-    name: 'Ruh Gulab & White Amber (Pure Attar Oil)',
-    slug: 'ruh-gulab-white-amber-attar',
-    tagline: 'Ancient hydro-distilled Damascena rose steeped in sandalwood oil.',
-    description: 'Over 10,000 hand-picked early dawn Damascena rose blossoms hydro-distilled in traditional copper alembics, receiving their fragrant soul into pure Indian sandalwood oil. Tender, intoxicating, and spiritually uplifting.',
-    price: 185,
-    currency: 'INR',
-    inventory: 22,
-    gender: GENDER_TYPES.WOMEN,
-    active: true,
-    featured: true,
-    seasonTags: ['SPRING', 'SUMMER', 'ALL_SEASON'],
-    occasionTags: ['DAILY', 'ROMANCE', 'SPECIAL'],
-    fragranceFamilies: ['Floral', 'Oriental'],
-    intensity: 7,
-    warmth: 6,
-    freshness: 7,
-    sweetness: 6,
-    images: [
-      'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=1000&q=85',
-    ],
-    notes: {
-      top: ['Early Dawn Rosewater', 'Saffron Threads'],
-      heart: ['Damascena Rose Petal Oil', 'White Lotus Flower'],
-      base: ['Pure Indian Sandalwood Oil', 'Pale Ambergris Tears'],
-    },
-    attributes: {
-      volume: '6ml / 0.2 fl.oz (1/2 Tola)',
-      bottleType: 'Hand-Cut Faceted Crystal Tola Flacon with Glass Dip Wand',
-      concentration: '100% Pure Undiluted Attar Oil (Alcohol-Free)',
-      sillage: 'Intimate Velvety Halo (18+ Hours)',
-      alcoholFree: true,
-    },
-    rating: 4.94,
-    reviewCount: 31,
-  }),
-
-  createProduct({
-    id: 'prod_car_walnut_tobacco',
-    type: PRODUCT_TYPES.CAR_PERFUME,
-    name: 'Atelier Car Vent Diffuser — Cuban Tobacco & Walnut',
-    slug: 'car-diffuser-cuban-tobacco-walnut',
-    tagline: 'Artisanal carved solid American walnut diffuser with ceramic scented core.',
-    description: 'Transform every journey into an opulent sanctuary. Hand-carved from solid sustainable American walnut with a magnetic climate vent clip. Infused with sun-cured Cuban tobacco leaf, tonka bean, and weathered leather.',
-    price: 85,
-    currency: 'INR',
-    inventory: 62,
-    gender: GENDER_TYPES.UNISEX,
-    active: true,
-    featured: true,
-    seasonTags: ['ALL_SEASON', 'AUTUMN', 'WINTER'],
-    occasionTags: ['DAILY'],
-    fragranceFamilies: ['Woody', 'Oriental'],
-    intensity: 7,
-    warmth: 8,
-    freshness: 3,
-    sweetness: 5,
-    images: [
-      'https://images.unsplash.com/photo-1503376780353-7e6692767b70?auto=format&fit=crop&w=1000&q=85',
-    ],
-    notes: {
-      top: ['Cognac Accord', 'Nutmeg', 'Coriander'],
-      heart: ['Sun-Cured Tobacco Leaf', 'Tonka Bean Resin', 'Cacao Husk'],
-      base: ['Aged Walnut Wood', 'Beeswax Absolute', 'Dark Patchouli'],
-    },
-    attributes: {
-      mountType: 'Solid Walnut Magnetic AC Vent Clip',
-      diffusionDuration: '60 Days Active Release',
-      refillable: true,
-      includedRefills: 2,
-    },
-    rating: 4.91,
-    reviewCount: 52,
-  }),
+  // PURE ARTISANAL ATTARS & HANGING CAR PERFUMES (AUTHENTIC CAMPAIGN ASSETS)
+  ...ATTAR_CATALOG_PRODUCTS,
+  ...CAR_CATALOG_PRODUCTS,
 
   createProduct({
     id: 'prod_room_ambre_soleil',
@@ -291,7 +229,7 @@ export const INITIAL_PRODUCTS = [
     slug: 'palatial-room-mist-ambre-imperial',
     tagline: 'Fine micro-mist luxury room scenting with royal amber and bourbon vanilla.',
     description: 'Crafted with premium plant-derived organic carrier oils and master-grade perfume essences. Fills grand living spaces and bedrooms with a comforting, regal blanket of warm golden resin and Madagascar vanilla.',
-    price: 95,
+    price: 549,
     currency: 'INR',
     inventory: 27,
     gender: GENDER_TYPES.UNISEX,
@@ -319,8 +257,6 @@ export const INITIAL_PRODUCTS = [
       recommendedRooms: ['Great Hall', 'Primary Bedroom', 'Private Library'],
       naturalIngredients: true,
     },
-    rating: 4.93,
-    reviewCount: 46,
   }),
 ];
 
@@ -445,29 +381,39 @@ export const INITIAL_ORDERS = [
     customerEmail: 'genevieve.mornay@luxury.fr',
     items: [
       {
-        productId: 'prod_velvet_oud',
-        productName: 'Velvet Oud & Smoked Amber',
+        productId: 'prod_debonair',
+        productName: 'Debonair — 3 × 30 ML',
         productType: PRODUCT_TYPES.PERFUME,
-        unitPrice: 195,
-        quantity: 1,
-        image: 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=400&q=80',
+        size: '30 ML',
+        offerId: '30ml-combo-3',
+        offerTitle: '3 × 30 ML',
+        unitPrice: Math.round(DEFAULT_COMBO_PRICE / 3),
+        lineTotal: DEFAULT_COMBO_PRICE,
+        lineSavings: DEFAULT_COMBO_SAVINGS,
+        quantity: 3,
+        image: '/assets/products-n/Debonair.png',
         isCustom: false,
       },
       {
-        productId: 'prod_attar_dehn_oud',
-        productName: 'Dehn Al Oud Royal Cambodi (Pure Attar Oil)',
+        productId: 'prod_attar_passion',
+        productName: 'Passion — Pure Attar Oil',
         productType: PRODUCT_TYPES.ATTAR,
-        unitPrice: 240,
+        size: '12 ML Tola',
+        unitPrice: DEFAULT_ATTAR_PRICE,
+        lineTotal: DEFAULT_ATTAR_PRICE,
         quantity: 1,
-        image: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=400&q=80',
+        image: '/assets/atters/passion.png',
         isCustom: false,
       },
     ],
-    subtotal: 435,
+    freeItems: [],
+    originalSubtotal: DEFAULT_COMBO_PRICE + DEFAULT_COMBO_SAVINGS + DEFAULT_ATTAR_PRICE,
+    subtotal: DEFAULT_COMBO_PRICE + DEFAULT_ATTAR_PRICE,
+    savings: DEFAULT_COMBO_SAVINGS,
     shipping: 0,
-    tax: 34.80,
-    discount: 0,
-    total: 469.80,
+    tax: 0,
+    discount: DEFAULT_COMBO_SAVINGS,
+    total: DEFAULT_COMBO_PRICE + DEFAULT_ATTAR_PRICE,
     currency: 'INR',
     shippingAddress: {
       fullName: 'Genevieve de Mornay',
@@ -514,7 +460,7 @@ export const INITIAL_SEASONAL_CAMPAIGNS = [
     active: true,
     bannerUrl: 'https://images.unsplash.com/photo-1547887537-6158d64c35b3?auto=format&fit=crop&w=1600&q=85',
     accentColor: '#B68A4C',
-    featuredProductIds: ['prod_velvet_oud', 'prod_attar_dehn_oud'],
+    featuredProductIds: ['prod_velvet_oud', 'prod_attar_passion'],
     curatedNoteFocus: ['Cambodian Oud', 'Bourbon Vanilla', 'Charred Amber', 'Wild Cardamom'],
   },
 ];

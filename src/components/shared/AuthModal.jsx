@@ -4,7 +4,15 @@ import { X, Lock, Mail, User, ShieldCheck, Sparkles } from 'lucide-react';
 import { useAuth } from '../../features/auth/AuthContext';
 
 export function AuthModal() {
-  const { isAuthModalOpen, closeAuth, authMode, setAuthMode, login, signup } = useAuth();
+  const {
+    isAuthModalOpen,
+    closeAuth,
+    authMode,
+    setAuthMode,
+    authContextMessage,
+    login,
+    signup,
+  } = useAuth();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [fullName, setFullName] = useState('');
@@ -92,6 +100,12 @@ export function AuthModal() {
                 : 'Join our haute parfumerie circle for bespoke formulation access.'}
             </p>
           </div>
+
+          {authContextMessage && (
+            <div className="mb-4 p-3 rounded-xl bg-cream-warm border border-bronze/35 text-xs text-walnut font-medium text-center">
+              {authContextMessage}
+            </div>
+          )}
 
           {error && (
             <div className="mb-4 p-3 rounded-lg bg-rose-50 border border-rose-200 text-xs text-rose-700">

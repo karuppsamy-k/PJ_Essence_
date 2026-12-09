@@ -2,11 +2,13 @@ import React, { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Compass, Sparkles, Check, ArrowRight, RotateCcw, Sliders, Star, ShoppingBag, Eye } from 'lucide-react';
 import { quizService } from '../../../services/quizService';
-import { ProductCard } from '../../../components/shared/ProductCard';
+import { pricingService } from '../../../services/pricingService';
+import { usePricingRules } from '../../../hooks/usePricingRules';
 import { useCart } from '../../cart/CartContext';
 import { Link } from 'react-router-dom';
 
 export function QuizPage() {
+  const pricingRules = usePricingRules();
   const [questions, setQuestions] = useState([]);
   const [currentQuestion, setCurrentQuestion] = useState(null);
   const [answers, setAnswers] = useState([]);
@@ -316,9 +318,15 @@ export function QuizPage() {
                   </div>
 
                   <div className="pt-3 border-t border-taupe/15 flex items-center justify-between mt-3">
-                    <span className="font-serif text-lg font-bold text-burgundy">
-                      ₹{product.price}
-                    </span>
+                    {(() => {
+                      const prodPricing = pricingService.getProductPricing(product, pricingRules);
+                      const symbol = pricingRules.currency?.symbol || '₹';
+                      return (
+                        <span className="font-serif text-lg font-bold text-burgundy">
+                          {prodPricing.isStandardPerfume ? `From ${symbol}${prodPricing.startingPrice}` : `${symbol}${prodPricing.startingPrice}`}
+                        </span>
+                      );
+                    })()}
 
                     <div className="flex items-center gap-2">
                       <Link
@@ -330,7 +338,22 @@ export function QuizPage() {
                       </Link>
                       <button
                         type="button"
-                        onClick={() => addItem(product, 1)}
+                        onClick={() => {
+                          const prodPricing = pricingService.getProductPricing(product, pricingRules);
+                          addItem(
+                            {
+                              ...product,
+                              productId: product.id,
+                              sizeId: prodPricing.isStandardPerfume ? prodPricing.defaultSize?.id || '30ml' : null,
+                              price: prodPricing.startingPrice,
+                              attributes: {
+                                ...product.attributes,
+                                size: prodPricing.isStandardPerfume ? prodPricing.defaultSize?.size || '30 ML' : product.attributes?.volume,
+                              },
+                            },
+                            1
+                          );
+                        }}
                         className="px-3.5 py-2 bg-burgundy hover:bg-burgundy-dark text-cream text-xs font-semibold uppercase tracking-wider rounded-lg flex items-center gap-1.5 transition-colors"
                       >
                         <ShoppingBag className="w-3.5 h-3.5" />

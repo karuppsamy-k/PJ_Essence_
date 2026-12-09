@@ -3,10 +3,12 @@ import { Link, NavLink, useNavigate } from 'react-router-dom';
 import { ShoppingBag, User, Sparkles, Menu, X, Shield, Search, Compass, ChevronDown } from 'lucide-react';
 import { useCart } from '../../features/cart/CartContext';
 import { useAuth } from '../../features/auth/AuthContext';
+import { usePricingRules } from '../../hooks/usePricingRules';
 
 export function Header() {
   const { itemCount, setIsCartOpen } = useCart();
   const { user, isAdmin, openAuth } = useAuth();
+  const pricingRules = usePricingRules();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -36,7 +38,7 @@ export function Header() {
       <div className="bg-charcoal text-cream-light py-1.5 px-4 text-[11px] tracking-widest uppercase flex items-center justify-between border-b border-bronze/20">
         <div className="hidden sm:flex items-center gap-2 mx-auto">
           <Sparkles className="w-3 h-3 text-bronze" />
-          <span>Complimentary White-Glove Courier on Orders Over ₹150</span>
+          <span>{pricingRules.shipping?.announcementText || 'Complimentary White-Glove Courier'}</span>
           <span className="text-bronze">•</span>
           <Link to="/products?type=ATTAR" className="text-bronze hover:text-bronze-light transition-colors underline underline-offset-2">
             Explore 100% Pure Artisanal Attars

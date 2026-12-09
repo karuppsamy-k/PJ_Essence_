@@ -1,14 +1,31 @@
 import React, { useState } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { ShieldCheck, Lock, CreditCard, Check, ArrowRight, Truck, Sparkles, AlertCircle } from 'lucide-react';
+import { ShieldCheck, Lock, CreditCard, Check, ArrowRight, Truck, Sparkles, AlertCircle, Tag, Gift, MessageCircle } from 'lucide-react';
 import { useCart } from '../../cart/CartContext';
 import { useAuth } from '../../auth/AuthContext';
 import { orderService } from '../../../services/orderService';
-import { ORDER_STATUS } from '../../../patterns/state-machine/orderStateMachine';
+import { pricingService } from '../../../services/pricingService';
+import { usePricingRules } from '../../../hooks/usePricingRules';
 
 export function CheckoutPage() {
-  const { items, subtotal, total, giftWrapping, clearCart } = useCart();
+  const {
+    items,
+    subtotal,
+    originalSubtotal,
+    total,
+    savings,
+    freeItems,
+    giftWrapping,
+    giftWrappingFee,
+    shippingCost,
+    validationIssues,
+    updateItemTester,
+    clearCart,
+  } = useCart();
+  const pricingRules = usePricingRules();
+  const availableTesters = pricingService.getAvailableTesters(pricingRules);
+  const symbol = pricingRules.currency?.symbol || '₹';
   const { user } = useAuth();
   const navigate = useNavigate();
 
@@ -62,10 +79,12 @@ export function CheckoutPage() {
           state: formData.state,
           zip: formData.zip,
           country: formData.country,
+          phone: formData.phone,
         },
         giftWrapping,
         customerEmail: formData.email,
         customerName: formData.fullName,
+        customerPhone: formData.phone,
         userId: user ? user.id : null,
       });
 
@@ -127,16 +146,60 @@ export function CheckoutPage() {
             </p>
           </div>
 
-          {/* State Machine Status Badge */}
-          <div className="p-4 rounded-xl bg-cream-warm/70 border border-bronze/30 inline-block text-left text-xs space-y-1">
-            <div className="flex justify-between gap-6">
-              <span className="text-taupe-dark">Authoritative Status:</span>
-              <span className="font-bold text-emerald-800 uppercase tracking-wider">{createdOrder?.orderStatus}</span>
+          {/* Verified Breakdown & State Machine Receipt */}
+          <div className="p-5 rounded-2xl bg-cream-warm/80 border border-bronze/30 text-left text-xs space-y-2.5 max-w-md mx-auto">
+            <div className="flex justify-between gap-6 border-b border-bronze/20 pb-2">
+              <span className="text-taupe-dark uppercase tracking-wider">Authoritative Status:</span>
+              <span className="font-bold text-burgundy uppercase tracking-wider">{createdOrder?.orderStatus}</span>
             </div>
-            <div className="flex justify-between gap-6">
-              <span className="text-taupe-dark">Total Verified Investment:</span>
-              <span className="font-bold text-burgundy">₹{createdOrder?.total}</span>
+
+            {createdOrder?.items?.map((ordItem, idx) => (
+              <div key={idx} className="flex justify-between gap-4 text-[11px]">
+                <span className="text-charcoal font-medium">
+                  {ordItem.productName} ({ordItem.size || '30 ML'}) × {ordItem.quantity}
+                  {ordItem.offerTitle && (
+                    <span className="ml-1.5 text-[9px] uppercase font-bold text-burgundy bg-burgundy/10 px-1.5 py-0.5 rounded">
+                      {ordItem.offerTitle}
+                    </span>
+                  )}
+                </span>
+                <span className="font-semibold text-charcoal">{symbol}{ordItem.lineTotal}</span>
+              </div>
+            ))}
+
+            {createdOrder?.freeItems?.map((fi, idx) => (
+              <div key={idx} className="flex justify-between gap-4 text-[11px] text-walnut font-medium">
+                <span className="flex items-center gap-1">
+                  <Gift className="w-3 h-3 text-bronze" />
+                  FREE TESTER · {fi.size} {fi.name}
+                </span>
+                <span className="uppercase font-bold text-burgundy">Free</span>
+              </div>
+            ))}
+
+            <div className="border-t border-bronze/20 pt-2 space-y-1">
+              <div className="flex justify-between">
+                <span className="text-taupe-dark">Subtotal:</span>
+                <span className="font-semibold text-charcoal">{symbol}{createdOrder?.subtotal}</span>
+              </div>
+              {createdOrder?.savings > 0 && (
+                <div className="flex justify-between text-burgundy font-medium">
+                  <span>Discount / Offer Savings:</span>
+                  <span>-{symbol}{createdOrder?.savings}</span>
+                </div>
+              )}
+              <div className="flex justify-between pt-1 font-serif text-base font-bold text-charcoal">
+                <span>Total Verified Investment:</span>
+                <span className="text-burgundy">{symbol}{createdOrder?.total}</span>
+              </div>
             </div>
+
+            {createdOrder?.whatsappDispatch?.delivered && (
+              <div className="pt-2 border-t border-bronze/20 flex items-center gap-2 text-[11px] text-emerald-800 font-medium">
+                <MessageCircle className="w-3.5 h-3.5 text-emerald-700 flex-shrink-0" />
+                <span>Atelier order alert dispatched live via OpenWA WhatsApp.</span>
+              </div>
+            )}
           </div>
 
           <div className="pt-4 flex flex-col sm:flex-row justify-center gap-4">
@@ -257,6 +320,36 @@ export function CheckoutPage() {
                     />
                   </div>
                 </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-taupe-dark font-medium mb-1">
+                      Phone / WhatsApp Number
+                    </label>
+                    <input
+                      type="tel"
+                      required
+                      name="phone"
+                      value={formData.phone}
+                      onChange={handleInputChange}
+                      placeholder="+91 98765 43210"
+                      className="w-full px-3.5 py-2 rounded-lg border border-taupe/30 bg-cream/30 text-xs focus:ring-burgundy"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-xs uppercase tracking-wider text-taupe-dark font-medium mb-1">
+                      Country
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      name="country"
+                      value={formData.country}
+                      onChange={handleInputChange}
+                      className="w-full px-3.5 py-2 rounded-lg border border-taupe/30 bg-cream/30 text-xs focus:ring-burgundy"
+                    />
+                  </div>
+                </div>
               </div>
 
               {/* Secure Payment Authorization */}
@@ -324,7 +417,7 @@ export function CheckoutPage() {
 
                 <button
                   type="submit"
-                  disabled={loading}
+                  disabled={loading || validationIssues.length > 0}
                   className="w-full py-4 bg-burgundy hover:bg-burgundy-dark text-cream font-semibold uppercase tracking-widest text-xs rounded-xl shadow-luxury-hover flex items-center justify-center gap-2 transition-all active:scale-[0.99] disabled:opacity-50"
                 >
                   {loading ? (
@@ -335,7 +428,7 @@ export function CheckoutPage() {
                   ) : (
                     <>
                       <Lock className="w-4 h-4 text-bronze-light" />
-                      Authorize Payment &amp; Place Order • ${total}
+                      Authorize Payment &amp; Place Order • {symbol}{total}
                     </>
                   )}
                 </button>
@@ -347,42 +440,128 @@ export function CheckoutPage() {
           <div className="lg:col-span-5 sticky top-28 space-y-6">
             <div className="bg-white/85 backdrop-blur-md rounded-2xl border border-bronze/35 p-6 shadow-luxury space-y-4">
               <h4 className="font-serif text-xl font-semibold text-charcoal border-b border-taupe/15 pb-3">
-                Order Review ({items.length} items)
+                Order Review ({items.length} creations)
               </h4>
 
-              <div className="space-y-3 max-h-72 overflow-y-auto pr-1">
-                {items.map((item) => (
-                  <div key={item.cartItemId} className="flex items-center justify-between text-xs py-2 border-b border-taupe/10 last:border-none">
-                    <div className="flex items-center gap-3">
-                      <img src={item.image} alt={item.name} className="w-12 h-12 rounded-lg object-cover bg-cream-warm" />
-                      <div>
-                        <span className="font-medium text-charcoal block line-clamp-1">{item.name}</span>
-                        <span className="text-taupe-dark text-[11px]">Qty: {item.quantity}</span>
-                      </div>
-                    </div>
-                    <span className="font-serif font-bold text-charcoal">₹{item.unitPrice * item.quantity}</span>
+              {validationIssues.length > 0 && (
+                <div className="p-3 rounded-xl bg-amber-50 border border-amber-300 text-xs text-amber-900 space-y-1">
+                  <div className="font-semibold flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    <span>Offer Validation Notice</span>
                   </div>
-                ))}
+                  {validationIssues.map((iss, idx) => (
+                    <p key={idx} className="text-[11px]">{iss.reason}</p>
+                  ))}
+                  <Link to="/cart" className="inline-block text-[11px] font-bold underline pt-1">
+                    Return to Fragrance Vault to adjust quantity
+                  </Link>
+                </div>
+              )}
+
+              <div className="space-y-3 max-h-80 overflow-y-auto pr-1">
+                {items.map((item) => {
+                  const displayLineTotal = item.lineTotal ?? Math.round(item.unitPrice * item.quantity);
+                  const offerConfig = item.offerId ? pricingService.getOffer(item.offerId, pricingRules) : null;
+                  const supportsTester = Boolean(offerConfig?.gift || offerConfig?.testerEligible);
+
+                  return (
+                    <div key={item.cartItemId} className="py-2.5 border-b border-taupe/10 last:border-none space-y-1.5 text-xs">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="flex items-start gap-3">
+                          <img src={item.image} alt={item.name} className="w-12 h-12 rounded-lg object-cover bg-cream-warm flex-shrink-0" />
+                          <div>
+                            <span className="font-medium text-charcoal block line-clamp-1">{item.name}</span>
+                            <div className="flex flex-wrap items-center gap-1.5 mt-0.5">
+                              <span className="text-taupe-dark text-[11px]">
+                                {item.sizeLabel || item.attributes?.size || '30 ML'} · Qty: {item.quantity}
+                              </span>
+                              {item.offerId && (
+                                <span className="text-[10px] uppercase font-bold text-burgundy bg-burgundy/10 px-1.5 py-0.2 rounded border border-burgundy/20">
+                                  {item.offerTitle}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                        <div className="text-right">
+                          {item.regularTotal > displayLineTotal && (
+                            <span className="text-[10px] text-taupe-dark line-through block">
+                              {symbol}{item.regularTotal}
+                            </span>
+                          )}
+                          <span className="font-serif font-bold text-charcoal">{symbol}{displayLineTotal}</span>
+                        </div>
+                      </div>
+
+                      {supportsTester && item.offerValid !== false && (
+                        <div className="pl-15 flex items-center gap-2 text-[11px]">
+                          <Gift className="w-3.5 h-3.5 text-bronze flex-shrink-0" />
+                          <select
+                            value={item.selectedTesterId || item.selectedTester?.id || ''}
+                            onChange={(e) => {
+                              const picked = availableTesters.find((t) => t.id === e.target.value) || null;
+                              updateItemTester(item.cartItemId, picked);
+                            }}
+                            className="flex-1 py-1 px-2 rounded border border-bronze/30 bg-cream-warm/60 text-[11px] font-medium text-charcoal"
+                          >
+                            <option value="">Choose Free 5 ML Tester (Optional)...</option>
+                            {availableTesters.map((t) => (
+                              <option key={t.id} value={t.id}>
+                                5 ML {t.name}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
+                      )}
+                    </div>
+                  );
+                })}
               </div>
 
               <div className="pt-3 border-t border-taupe/15 space-y-1.5 text-xs text-taupe-dark">
+                {originalSubtotal > subtotal && (
+                  <div className="flex justify-between">
+                    <span>Catalogue Value</span>
+                    <span className="line-through">{symbol}{originalSubtotal}</span>
+                  </div>
+                )}
                 <div className="flex justify-between">
                   <span>Subtotal</span>
-                  <span className="font-semibold text-charcoal">${subtotal}</span>
+                  <span className="font-semibold text-charcoal">{symbol}{subtotal}</span>
                 </div>
+                {savings > 0 && (
+                  <div className="flex justify-between text-burgundy font-medium">
+                    <span className="flex items-center gap-1">
+                      <Tag className="w-3 h-3 text-burgundy" />
+                      Offer Savings / Discount
+                    </span>
+                    <span>-{symbol}{savings}</span>
+                  </div>
+                )}
+                {freeItems && freeItems.map((fi) => (
+                  <div key={fi.id} className="flex justify-between text-walnut font-medium">
+                    <span className="flex items-center gap-1">
+                      <Gift className="w-3 h-3 text-bronze" />
+                      FREE TESTER · {fi.size} {fi.name}
+                    </span>
+                    <span className="text-burgundy font-bold uppercase text-[10px]">Free</span>
+                  </div>
+                ))}
                 {giftWrapping && (
                   <div className="flex justify-between">
                     <span>Velvet Case &amp; Wax Seal</span>
-                    <span className="font-semibold text-charcoal">+₹15</span>
+                    <span className="font-semibold text-charcoal">+{symbol}{giftWrappingFee}</span>
                   </div>
                 )}
                 <div className="flex justify-between">
                   <span>White-Glove Courier</span>
-                  <span className="font-semibold text-emerald-800">Complimentary</span>
+                  <span className="font-semibold text-walnut">
+                    {shippingCost === 0 ? 'Complimentary' : `${symbol}${shippingCost}`}
+                  </span>
                 </div>
                 <div className="flex justify-between font-serif text-xl font-bold text-charcoal pt-3 border-t border-taupe/15">
                   <span>Total Due</span>
-                  <span className="text-burgundy">${total}</span>
+                  <span className="text-burgundy">{symbol}{total}</span>
                 </div>
               </div>
             </div>

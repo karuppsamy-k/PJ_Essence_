@@ -78,8 +78,13 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/products?type=ATTAR" className="hover:text-cream transition-colors">
+                  Artisanal Pure Attars
+                </Link>
+              </li>
+              <li>
                 <Link to="/products?type=CAR_PERFUME" className="hover:text-cream transition-colors">
-                  Artisanal Car Diffusers
+                  Hanging Car Perfumes
                 </Link>
               </li>
               <li>

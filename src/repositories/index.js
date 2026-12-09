@@ -2,9 +2,10 @@ import { isFirebaseConfigured } from './firebase/firebaseConfig';
 import { createMockProductRepository } from './mock/productRepository';
 import { createMockOrderRepository } from './mock/orderRepository';
 import { createMockQuizRepository, createMockSeasonalRepository, createMockCustomerRepository } from './mock/quizRepository';
+import { createMockReviewRepository } from './mock/reviewRepository';
 import { MockPaymentProvider } from '../patterns/adapters/paymentAdapter';
 import { MockStorageProvider } from '../patterns/adapters/storageAdapter';
-import { MockNotificationProvider } from '../patterns/adapters/notificationAdapter';
+import { OpenWANotificationProvider } from '../patterns/adapters/notificationAdapter';
 import { MockShippingProvider } from '../patterns/adapters/shippingAdapter';
 
 // Singleton instances for repositories
@@ -13,11 +14,12 @@ const orderRepo = createMockOrderRepository();
 const quizRepo = createMockQuizRepository();
 const seasonalRepo = createMockSeasonalRepository();
 const customerRepo = createMockCustomerRepository();
+const reviewRepo = createMockReviewRepository();
 
 // Providers
 const paymentProvider = new MockPaymentProvider();
 const storageProvider = new MockStorageProvider();
-const notificationProvider = new MockNotificationProvider();
+const notificationProvider = new OpenWANotificationProvider();
 const shippingProvider = new MockShippingProvider();
 
 export const repositories = {
@@ -26,6 +28,7 @@ export const repositories = {
   quiz: quizRepo,
   seasonal: seasonalRepo,
   customers: customerRepo,
+  reviews: reviewRepo,
 };
 
 export const providers = {
@@ -53,6 +56,10 @@ export function getSeasonalRepository() {
 
 export function getCustomerRepository() {
   return repositories.customers;
+}
+
+export function getReviewRepository() {
+  return repositories.reviews;
 }
 
 export function getPaymentProvider() {

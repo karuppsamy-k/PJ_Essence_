@@ -10,7 +10,9 @@ import {
   Image as ImageIcon,
   ArrowLeft,
   Shield,
-  ExternalLink
+  ExternalLink,
+  Tag,
+  MessageSquare
 } from 'lucide-react';
 import { useAuth } from '../../auth/AuthContext';
 
@@ -20,8 +22,10 @@ export function AdminLayout() {
   const links = [
     { label: 'Overview Metrics', path: '/admin', icon: LayoutDashboard, exact: true },
     { label: 'Products & Stock', path: '/admin/products', icon: Package },
+    { label: 'Pricing & Offers Engine', path: '/admin/offers', icon: Tag },
     { label: 'Orders & State Machine', path: '/admin/orders', icon: ShoppingBag },
     { label: 'Client Profiles', path: '/admin/customers', icon: Users },
+    { label: 'Review Moderation', path: '/admin/reviews', icon: MessageSquare },
     { label: 'Quiz & Logic Rules', path: '/admin/quiz', icon: Compass },
     { label: 'Seasonal Campaigns', path: '/admin/seasonal', icon: Calendar },
     { label: 'Media Asset Vault', path: '/admin/media', icon: ImageIcon },

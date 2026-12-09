@@ -25,6 +25,8 @@ const AdminCustomersPage = lazy(() => import('../features/admin/pages/AdminCusto
 const AdminQuizPage = lazy(() => import('../features/admin/pages/AdminQuizPage').then(m => ({ default: m.AdminQuizPage })));
 const AdminSeasonalPage = lazy(() => import('../features/admin/pages/AdminSeasonalPage').then(m => ({ default: m.AdminSeasonalPage })));
 const AdminMediaPage = lazy(() => import('../features/admin/pages/AdminMediaPage').then(m => ({ default: m.AdminMediaPage })));
+const AdminOffersPage = lazy(() => import('../features/admin/pages/AdminOffersPage').then(m => ({ default: m.AdminOffersPage })));
+const AdminReviewsPage = lazy(() => import('../features/admin/pages/AdminReviewsPage').then(m => ({ default: m.AdminReviewsPage })));
 
 export const routes = [
   // Public Routes
@@ -59,9 +61,11 @@ export const routes = [
           { path: 'products/:id/edit', element: <AdminProductFormPage /> },
           { path: 'orders', element: <AdminOrdersPage /> },
           { path: 'customers', element: <AdminCustomersPage /> },
+          { path: 'reviews', element: <AdminReviewsPage /> },
           { path: 'quiz', element: <AdminQuizPage /> },
           { path: 'seasonal', element: <AdminSeasonalPage /> },
           { path: 'media', element: <AdminMediaPage /> },
+          { path: 'offers', element: <AdminOffersPage /> },
         ],
       },
     ],

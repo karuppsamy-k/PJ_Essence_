@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      return isAuthenticated() &&
+        get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'ADMIN';
+    }
+
+    function isValidReviewPayload() {
+      let data = request.resource.data;
+      return data.rating is int
+        && data.rating >= 1
+        && data.rating <= 5
+        && data.feedback is string
+        && data.feedback.size() >= 1
+        && data.feedback.size() <= 1000
+        && data.productId is string
+        && data.userId == request.auth.uid;
+    }
+
+    // Reviews: 1 per user per product via docId = productId + '_' + userId
+    match /reviews/{reviewId} {
+      allow read: if true;
+
+      allow create: if isAuthenticated()
+        && isValidReviewPayload()
+        && reviewId == (request.resource.data.productId + '_' + request.auth.uid)
+        && !exists(/databases/$(database)/documents/reviews/$(reviewId));
+
+      allow update: if isAuthenticated()
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.productId == resource.data.productId
+        && isValidReviewPayload();
+
+      allow delete: if isAuthenticated()
+        && (resource.data.userId == request.auth.uid || isAdmin());
+    }
+  }
+}

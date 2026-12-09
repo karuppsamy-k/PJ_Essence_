@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { motion } from 'framer-motion';
-import { Check, Clock, Package, Truck, ShieldCheck, MapPin, Sparkles, ArrowRight, ArrowLeft } from 'lucide-react';
+import { Check, Clock, Package, Truck, ShieldCheck, MapPin, Sparkles, ArrowRight, ArrowLeft, Gift, Tag } from 'lucide-react';
 import { orderService } from '../../../services/orderService';
+import { pricingService } from '../../../services/pricingService';
 import { getTrackingSteps, ORDER_STATUS, ORDER_STATUS_DETAILS } from '../../../patterns/state-machine/orderStateMachine';
 import { useAuth } from '../../auth/AuthContext';
 
@@ -177,54 +178,96 @@ export function OrderDetailPage() {
           </h3>
 
           <div className="space-y-4">
-            {order.items?.map((item, idx) => (
-              <div key={idx} className="flex gap-4 p-3 rounded-xl bg-cream/30 border border-taupe/15">
-                <img
-                  src={item.image || 'https://images.unsplash.com/photo-1592945403244-b3fbafd7f539?auto=format&fit=crop&w=200&q=80'}
-                  alt={item.productName}
-                  className="w-16 h-16 rounded-lg object-cover bg-cream-warm border border-taupe/20"
-                />
-                <div className="flex-1 min-w-0 text-xs">
-                  <div className="flex justify-between items-start">
-                    <span className="font-serif text-base font-semibold text-charcoal">{item.productName}</span>
-                    <span className="font-serif font-bold text-burgundy text-sm">₹{item.unitPrice * item.quantity}</span>
-                  </div>
-                  <span className="text-taupe-dark block mt-0.5">Quantity: {item.quantity}</span>
+            {order.items?.map((item, idx) => {
+              const displayLineTotal = item.lineTotal ?? Math.round(item.unitPrice * item.quantity);
+              const symbol = pricingService.getPricingRules().currency?.symbol || '₹';
 
-                  {item.customFormulaNotes && (
-                    <div className="mt-2 pt-2 border-t border-taupe/15 text-[11px] space-y-0.5 text-taupe-dark">
-                      <p><strong className="text-charcoal">Top:</strong> {item.customFormulaNotes.top?.join(', ')}</p>
-                      <p><strong className="text-charcoal">Heart:</strong> {item.customFormulaNotes.heart?.join(', ')}</p>
-                      <p><strong className="text-charcoal">Base:</strong> {item.customFormulaNotes.base?.join(', ')}</p>
-                      {item.customFormulaNotes.engraving && (
-                        <p className="italic text-bronze"><strong className="text-charcoal">Engraving:</strong> "{item.customFormulaNotes.engraving}"</p>
+              return (
+                <div key={idx} className="flex gap-4 p-3 rounded-xl bg-cream/30 border border-taupe/15">
+                  <img
+                    src={item.image || '/assets/products-n/Debonair.png'}
+                    alt={item.productName || item.name}
+                    className="w-16 h-16 rounded-lg object-cover bg-cream-warm border border-taupe/20"
+                  />
+                  <div className="flex-1 min-w-0 text-xs">
+                    <div className="flex justify-between items-start">
+                      <span className="font-serif text-base font-semibold text-charcoal">{item.productName || item.name}</span>
+                      <span className="font-serif font-bold text-burgundy text-sm">{symbol}{displayLineTotal}</span>
+                    </div>
+                    <div className="flex items-center gap-2 mt-0.5 flex-wrap">
+                      <span className="text-taupe-dark">
+                        {item.size || item.attributes?.size || '30 ML'} • Qty: {item.quantity}
+                      </span>
+                      {item.offerTitle && (
+                        <span className="inline-flex items-center gap-1 text-[10px] font-bold uppercase text-burgundy bg-burgundy/10 px-2 py-0.5 rounded border border-burgundy/20">
+                          <Tag className="w-3 h-3" />
+                          {item.offerTitle}
+                        </span>
                       )}
                     </div>
-                  )}
+
+                    {item.selectedTester && (
+                      <div className="mt-1.5 flex items-center gap-1.5 text-[11px] text-walnut font-medium">
+                        <Gift className="w-3.5 h-3.5 text-bronze" />
+                        <span>Free 5 ML Tester: <strong className="text-burgundy">{item.selectedTester.name}</strong></span>
+                      </div>
+                    )}
+
+                    {item.customFormulaNotes && (
+                      <div className="mt-2 pt-2 border-t border-taupe/15 text-[11px] space-y-0.5 text-taupe-dark">
+                        <p><strong className="text-charcoal">Top:</strong> {item.customFormulaNotes.top?.join(', ')}</p>
+                        <p><strong className="text-charcoal">Heart:</strong> {item.customFormulaNotes.heart?.join(', ')}</p>
+                        <p><strong className="text-charcoal">Base:</strong> {item.customFormulaNotes.base?.join(', ')}</p>
+                        {item.customFormulaNotes.engraving && (
+                          <p className="italic text-bronze"><strong className="text-charcoal">Engraving:</strong> "{item.customFormulaNotes.engraving}"</p>
+                        )}
+                      </div>
+                    )}
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           {/* Pricing Totals */}
-          <div className="border-t border-taupe/20 pt-4 space-y-1.5 text-xs text-taupe-dark">
-            <div className="flex justify-between">
-              <span>Subtotal</span>
-              <span className="font-semibold text-charcoal">${order.subtotal}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>White-Glove Courier</span>
-              <span className="font-semibold text-charcoal">{order.shipping === 0 ? 'Complimentary' : `$${order.shipping}`}</span>
-            </div>
-            <div className="flex justify-between">
-              <span>Regional Tax</span>
-              <span className="font-semibold text-charcoal">${order.tax}</span>
-            </div>
-            <div className="flex justify-between font-serif text-xl font-bold text-charcoal pt-2 border-t border-taupe/15">
-              <span>Total Settled</span>
-              <span className="text-burgundy">₹{order.total}</span>
-            </div>
-          </div>
+          {(() => {
+            const symbol = pricingService.getPricingRules().currency?.symbol || '₹';
+            const savings = order.savings || order.discount || 0;
+            return (
+              <div className="border-t border-taupe/20 pt-4 space-y-1.5 text-xs text-taupe-dark">
+                <div className="flex justify-between">
+                  <span>Subtotal</span>
+                  <span className="font-semibold text-charcoal">{symbol}{order.subtotal}</span>
+                </div>
+                {savings > 0 && (
+                  <div className="flex justify-between text-burgundy font-medium">
+                    <span>Discount / Offer Savings</span>
+                    <span>-{symbol}{savings}</span>
+                  </div>
+                )}
+                {order.freeItems && order.freeItems.map((fi, i) => (
+                  <div key={i} className="flex justify-between text-walnut font-medium">
+                    <span>Free {fi.size} Tester ({fi.name})</span>
+                    <span className="text-burgundy font-bold uppercase text-[10px]">Free</span>
+                  </div>
+                ))}
+                {order.giftWrapping && (
+                  <div className="flex justify-between">
+                    <span>Velvet Case &amp; Wax Seal</span>
+                    <span className="font-semibold text-charcoal">+{symbol}{order.giftWrappingFee || 49}</span>
+                  </div>
+                )}
+                <div className="flex justify-between">
+                  <span>White-Glove Courier</span>
+                  <span className="font-semibold text-charcoal">{order.shipping === 0 ? 'Complimentary' : `${symbol}${order.shipping}`}</span>
+                </div>
+                <div className="flex justify-between font-serif text-xl font-bold text-charcoal pt-2 border-t border-taupe/15">
+                  <span>Total Settled</span>
+                  <span className="text-burgundy">{symbol}{order.total}</span>
+                </div>
+              </div>
+            );
+          })()}
         </div>
 
         {/* Shipping Address & Client */}

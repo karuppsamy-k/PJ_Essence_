@@ -14,24 +14,20 @@ export class ShippingProvider {
 
 export class MockShippingProvider extends ShippingProvider {
   async calculateRates(shippingAddress, items) {
-    const subtotal = items.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
-    // Free shipping threshold for orders >= ₹150
-    const standardCost = subtotal >= 150 ? 0 : 15;
-    
     return [
       {
         id: 'standard_courier',
         title: 'Complimentary White-Glove Ground (Signature Required)',
         estimatedDays: '3-5 Business Days',
-        cost: standardCost,
+        cost: 0,
         carrier: 'PJ Essence Concierge Delivery',
       },
       {
         id: 'express_courier',
         title: 'Temperature-Controlled Priority Express',
         estimatedDays: '1-2 Business Days',
-        cost: 25,
-        carrier: 'FedEx Luxury Climate-Safe',
+        cost: 149,
+        carrier: 'PJ Essence Climate-Safe Priority',
       },
     ];
   }

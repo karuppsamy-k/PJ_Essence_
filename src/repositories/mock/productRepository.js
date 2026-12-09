@@ -1,7 +1,7 @@
 import { INITIAL_PRODUCTS } from './mockData';
 import { createProduct } from '../../patterns/factory/productFactory';
 
-const STORAGE_KEY = 'pj_essence_mock_products_v1';
+const STORAGE_KEY = 'pj_essence_mock_products_v4';
 
 function getStoredProducts() {
   try {
@@ -73,7 +73,7 @@ export function createMockProductRepository() {
         result.sort((a, b) => b.warmth - a.warmth);
       } else {
         // default featured / rating
-        result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || b.rating - a.rating);
+        result.sort((a, b) => (b.featured ? 1 : 0) - (a.featured ? 1 : 0) || (b.rating || 0) - (a.rating || 0));
       }
 
       const total = result.length;

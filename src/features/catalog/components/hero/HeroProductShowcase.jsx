@@ -1,4 +1,5 @@
 import React from 'react';
+import { Link } from 'react-router-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { 
   ChevronLeft, 
@@ -10,11 +11,13 @@ import {
   ArrowRight, 
   ShoppingBag, 
   Check, 
-  Clock, 
+  Gift,
   Wind,
   ShieldCheck
 } from 'lucide-react';
 import { useCart } from '../../../cart/CartContext';
+import { pricingService } from '../../../../services/pricingService';
+import { usePricingRules } from '../../../../hooks/usePricingRules';
 
 export function HeroProductShowcase({
   carousel,
@@ -22,12 +25,10 @@ export function HeroProductShowcase({
 }) {
   const {
     currentProduct,
-    currentIndex,
     total,
     direction,
     progress,
     isPaused,
-    goToIndex,
     nextProduct,
     prevProduct,
     pause,
@@ -37,17 +38,36 @@ export function HeroProductShowcase({
   } = carousel;
 
   const { addToCart } = useCart();
+  const pricingRules = usePricingRules();
+  const [selectedSizeId, setSelectedSizeId] = React.useState('30ml');
   const [added, setAdded] = React.useState(false);
 
+  const productPricing = React.useMemo(
+    () => (currentProduct ? pricingService.getProductPricing(currentProduct, pricingRules) : null),
+    [currentProduct, pricingRules]
+  );
+
+  const sizes = productPricing?.sizes || [];
+  const activeOffers = productPricing?.offers || [];
+  const activeSize = sizes.find((s) => s.id === selectedSizeId) || sizes[0];
+  const currentPrice = activeSize?.price ?? 0;
+
   const handleQuickAdd = () => {
-    if (!currentProduct) return;
+    if (!currentProduct || !activeSize) return;
     addToCart({
-      id: `prod_${currentProduct.id}`,
+      id: currentProduct.id,
+      productId: currentProduct.id,
       name: currentProduct.name,
-      price: currentProduct.price,
-      currency: 'INR',
+      slug: currentProduct.slug,
+      type: 'PERFUME',
+      sizeId: activeSize.id,
+      price: currentPrice,
+      currency: pricingRules.currency?.code || 'INR',
       image: currentProduct.image,
-      volume: '100ml',
+      attributes: {
+        size: activeSize.size,
+        volume: activeSize.size,
+      },
       concentration: currentProduct.concentration,
     });
     setAdded(true);
@@ -136,47 +156,7 @@ export function HeroProductShowcase({
         }}
       />
 
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col justify-between h-full py-1">
-        
-        {/* Top Campaign Bar: Sequential Counter & Atelier Tabs */}
-        <div className="flex items-center justify-between gap-3 mb-2 sm:mb-4 border-b border-taupe/15 pb-2.5">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 border border-bronze/35 shadow-sm backdrop-blur-md">
-            <span className="w-2 h-2 rounded-full animate-ping" style={{ backgroundColor: currentProduct.accentColor }} />
-            <span className="text-[10px] sm:text-[11px] uppercase tracking-[0.2em] font-semibold text-charcoal">
-              Haute Atelier Sequence · {currentProduct.number} of 0{total}
-            </span>
-          </div>
-
-          {/* Quick Tab Switcher for all 8 perfumes */}
-          <div className="hidden md:flex items-center gap-1 bg-white/70 p-1 rounded-xl border border-bronze/20 backdrop-blur-sm shadow-inner-soft">
-            {carousel.products?.map((p, idx) => {
-              const isActive = idx === currentIndex;
-              return (
-                <button
-                  key={p.id}
-                  type="button"
-                  onClick={() => goToIndex(idx)}
-                  className={`px-2.5 py-0.5 rounded-lg text-xs font-serif transition-all duration-300 relative ${
-                    isActive
-                      ? 'bg-burgundy text-cream font-semibold shadow-sm'
-                      : 'text-charcoal-muted hover:text-charcoal hover:bg-white/80'
-                  }`}
-                  aria-label={`View ${p.name}`}
-                  aria-selected={isActive}
-                >
-                  <span>{p.name}</span>
-                  {isActive && !isPaused && (
-                    <motion.div
-                      className="absolute bottom-0 left-1 right-1 h-[2px] bg-bronze-light rounded-full"
-                      style={{ width: `${progress}%` }}
-                    />
-                  )}
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full flex flex-col justify-center h-full py-1">
         {/* Main 2-Column Hero: Perfectly Balanced to Fit in 1 View */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-center flex-grow">
           
@@ -237,8 +217,40 @@ export function HeroProductShowcase({
                   </span>
                 </div>
 
+                {/* Size Selection & Dynamic Price Display */}
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-2.5">
+                  <div className="inline-flex p-1 rounded-xl bg-white/80 border border-bronze/30 shadow-xs">
+                    {sizes.map((sizeObj) => (
+                      <button
+                        key={sizeObj.id}
+                        type="button"
+                        onClick={() => setSelectedSizeId(sizeObj.id)}
+                        className={`px-3 py-1 rounded-lg text-xs font-semibold tracking-wider transition-all ${
+                          activeSize?.id === sizeObj.id
+                            ? 'bg-burgundy text-cream shadow-xs'
+                            : 'text-charcoal hover:text-burgundy'
+                        }`}
+                      >
+                        {sizeObj.size} • {pricingRules.currency?.symbol || '₹'}{sizeObj.price}
+                      </button>
+                    ))}
+                  </div>
+
+                  {activeOffers.length > 0 && (
+                    <Link
+                      to={`/products/${currentProduct.slug}`}
+                      className="text-[10px] uppercase tracking-wider font-semibold text-burgundy bg-burgundy/10 hover:bg-burgundy/15 px-2.5 py-1 rounded-lg border border-burgundy/20 transition-colors flex items-center gap-1"
+                    >
+                      <Gift className="w-3 h-3 text-bronze-dark" />
+                      <span>
+                        {activeOffers[0]?.title} {pricingRules.currency?.symbol || '₹'}{activeOffers[0]?.price} · View Offers
+                      </span>
+                    </Link>
+                  )}
+                </div>
+
                 {/* Price & Primary Action Buttons */}
-                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
+                <div className="pt-1 flex flex-col sm:flex-row items-center justify-center lg:justify-start gap-3">
                   <button
                     type="button"
                     onClick={handleQuickAdd}
@@ -246,39 +258,46 @@ export function HeroProductShowcase({
                   >
                     {added ? (
                       <>
-                        <Check className="w-4 h-4 text-emerald-400" />
+                        <Check className="w-4 h-4 text-bronze-light" />
                         <span>Added to Cart</span>
                       </>
                     ) : (
                       <>
                         <ShoppingBag className="w-4 h-4 text-bronze-light group-hover:scale-110 transition-transform" />
-                        <span>Acquire Flacon • ₹{currentProduct.price}</span>
+                        <span>Acquire {activeSize?.size} • {pricingRules.currency?.symbol || '₹'}{currentPrice}</span>
                       </>
                     )}
                   </button>
 
+                  <Link
+                    to={`/products/${currentProduct.slug}`}
+                    className="w-full sm:w-auto px-5 py-3 bg-white/90 hover:bg-white text-charcoal border border-bronze/40 hover:border-bronze font-semibold uppercase tracking-widest text-[11px] rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
+                  >
+                    <span>Discover Scent</span>
+                    <ArrowRight className="w-3.5 h-3.5 text-bronze" />
+                  </Link>
+
                   <button
                     type="button"
                     onClick={onScrollToPyramid}
-                    className="w-full sm:w-auto px-6 py-3 bg-white/90 hover:bg-white text-charcoal border border-bronze/40 hover:border-bronze font-semibold uppercase tracking-widest text-[11px] rounded-xl shadow-sm transition-all flex items-center justify-center gap-1.5"
+                    className="hidden xl:flex px-4 py-3 bg-cream-warm/80 hover:bg-white text-walnut border border-bronze/30 hover:border-bronze font-semibold uppercase tracking-widest text-[11px] rounded-xl transition-all items-center justify-center gap-1.5"
                   >
-                    <span>View Note Pyramid</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-bronze" />
+                    <span>Notes</span>
                   </button>
                 </div>
 
                 {/* Reassurance Footer */}
-                <div className="pt-1 flex items-center justify-center lg:justify-start gap-5 text-[11px] text-taupe-dark">
+                <div className="pt-1 flex flex-wrap items-center justify-center lg:justify-start gap-4 text-[11px] text-taupe-dark">
                   <div className="flex items-center gap-1">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>{currentProduct.volume}</span>
+                    <ShieldCheck className="w-3.5 h-3.5 text-bronze-dark" />
+                    <span>{sizes.map((s) => s.size).join(' / ')}</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-bronze" />
-                    <span>{currentProduct.tester}</span>
+                    <Gift className="w-3.5 h-3.5 text-burgundy" />
+                    <span>Combos &amp; Free 5 ML Tester Offers</span>
                   </div>
                   <div className="flex items-center gap-1">
-                    <Sparkles className="w-3.5 h-3.5 text-burgundy" />
+                    <Sparkles className="w-3.5 h-3.5 text-bronze" />
                     <span>{currentProduct.traits[0]}</span>
                   </div>
                 </div>
@@ -323,12 +342,12 @@ export function HeroProductShowcase({
                         </span>
                       </div>
                       <h3 className="font-serif text-base font-bold text-charcoal">
-                        {currentProduct.name} • {currentProduct.concentration}
+                        {currentProduct.name} • {activeSize?.size || '30 ML'}
                       </h3>
                     </div>
 
                     <span className="font-serif text-base font-bold text-burgundy">
-                      ₹{currentProduct.price}
+                      {pricingRules.currency?.symbol || '₹'}{currentPrice}
                     </span>
                   </div>
                 </motion.div>
